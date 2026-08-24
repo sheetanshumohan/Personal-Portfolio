@@ -1,0 +1,25 @@
+{
+  "name": "kush-agarwal-portfolio",
+  "version": "1.0.0",
+  "description": "Production-grade full-stack portfolio for Kush Agarwal",
+  "private": true,
+  "scripts": {
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "build:client": "npm --prefix client run build",
+    "start:server": "npm --prefix server run start"
+  },
+  "keywords": [
+    "portfolio",
+    "full-stack",
+    "react",
+    "express",
+    "mongodb",
+    "ai",
+    "genai",
+    "langchain",
+    "langgraph"
+  ],
+  "author": "Kush Agarwal",
+  "license": "ISC"
+}
