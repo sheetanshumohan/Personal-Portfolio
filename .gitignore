@@ -19,6 +19,7 @@ dist/
 # Server Uploads
 server/uploads/*
 !server/uploads/.gitkeep
+uploads/
 
 # Logs
 *.log

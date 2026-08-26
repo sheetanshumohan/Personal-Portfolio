@@ -85,7 +85,17 @@ export const uploadResume = asyncHandler(async (req, res) => {
     throw ApiError.badRequest('No PDF resume document provided for upload');
   }
 
-  // 1. Save locally to server disk for 100% reliable local/streaming delivery
+  // 1. Check existing profile to clean up previous Cloudinary asset if replacing
+  const currentProfile = await Profile.findOne();
+  if (
+    currentProfile?.resumePublicId &&
+    currentProfile.resumePublicId !== 'local_resume' &&
+    !currentProfile.resumePublicId.startsWith('portfolio/resume/mock')
+  ) {
+    await deleteAsset(currentProfile.resumePublicId, 'raw').catch(() => {});
+  }
+
+  // 2. Save locally to server disk for 100% reliable local/streaming delivery
   const fs = await import('fs');
   const path = await import('path');
   const uploadsDir = path.join(process.cwd(), 'uploads', 'resume');
@@ -98,7 +108,7 @@ export const uploadResume = asyncHandler(async (req, res) => {
 
   const localUrl = `/uploads/resume/${localFileName}`;
 
-  // 2. Cloudinary backup
+  // 3. Cloudinary upload for persistent production storage
   let cloudResult = null;
   try {
     cloudResult = await uploadBuffer({
@@ -111,7 +121,11 @@ export const uploadResume = asyncHandler(async (req, res) => {
     console.warn('[Cloudinary Warning] Cloud upload error:', cloudErr.message);
   }
 
-  const resumeUrl = localUrl;
+  // If Cloudinary returned a live URL, use it; otherwise fallback to localUrl
+  const resumeUrl =
+    cloudResult?.url && !cloudResult.url.includes('demo-portfolio')
+      ? cloudResult.url
+      : localUrl;
   const resumePublicId = cloudResult?.publicId || 'local_resume';
 
   // Automatically sync profile and site settings with new resume URL

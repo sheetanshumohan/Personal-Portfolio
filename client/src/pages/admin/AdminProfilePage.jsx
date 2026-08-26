@@ -22,6 +22,7 @@ import { FaGithub, FaLinkedin, FaCode } from 'react-icons/fa';
 import { ensureAbsoluteUrl } from '../../utils/urlHelper.js';
 
 export const AdminProfilePage = () => {
+  const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [avatarAsset, setAvatarAsset] = useState(null);
@@ -29,6 +30,10 @@ export const AdminProfilePage = () => {
   const [isDeleteResumeModalOpen, setIsDeleteResumeModalOpen] = useState(false);
   const resumeInputRef = useRef(null);
   const toast = useToast();
+
+  const resumeViewUrl = profile?.resumeUrl?.startsWith('http')
+    ? profile.resumeUrl
+    : `${API_BASE_URL}/profile/resume/view`;
 
   const {
     register,
@@ -257,7 +262,7 @@ export const AdminProfilePage = () => {
                     <div className="min-w-0 flex-1">
                       <p className="text-xs font-semibold text-slate-200 truncate">Resume Attached</p>
                       <a
-                        href={profile.resumeUrl}
+                        href={resumeViewUrl}
                         target="_blank"
                         rel="noreferrer"
                         className="text-[10px] text-blue-400 hover:underline truncate block font-mono flex items-center gap-1 mt-0.5"

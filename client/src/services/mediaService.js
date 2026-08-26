@@ -11,9 +11,7 @@ export const mediaService = {
     formData.append('file', file);
     formData.append('folder', folder);
 
-    return await api.post('/admin/upload/image', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    });
+    return await api.post('/admin/upload/image', formData);
   },
 
   /**
@@ -28,9 +26,7 @@ export const mediaService = {
     });
     formData.append('folder', folder);
 
-    return await api.post('/admin/upload/images', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    });
+    return await api.post('/admin/upload/images', formData);
   },
 
   /**
@@ -43,9 +39,7 @@ export const mediaService = {
     formData.append('resume', file);
     formData.append('syncWithProfile', syncWithProfile);
 
-    return await api.post('/admin/upload/resume', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    });
+    return await api.post('/admin/upload/resume', formData);
   },
 
   /**

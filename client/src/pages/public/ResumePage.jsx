@@ -40,8 +40,10 @@ export const ResumePage = () => {
     );
   }
 
+  const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
   const resumeUrl = profile?.resumeUrl;
-  const streamUrl = '/api/profile/resume/view';
+  const streamUrl = `${API_BASE_URL}/profile/resume/view`;
+  const downloadUrl = `${API_BASE_URL}/profile/resume/download`;
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-10">
@@ -69,7 +71,7 @@ export const ResumePage = () => {
                   Open in New Tab
                 </Button>
               </a>
-              <a href="/api/profile/resume/download" download="Kush_Agarwal_Resume.pdf">
+              <a href={downloadUrl} download="Kush_Agarwal_Resume.pdf">
                 <Button variant="primary" size="sm" leftIcon={<HiOutlineDocumentDownload className="w-4 h-4" />}>
                   Download PDF
                 </Button>

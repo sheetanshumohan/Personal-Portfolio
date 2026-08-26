@@ -17,6 +17,9 @@ export const HeroSection = ({ profile }) => {
   const statusText = profile?.availability?.statusText || 'Available for Full-Stack & Applied AI Engineering roles';
   const resumeUrl = profile?.resumeUrl;
 
+  const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
+  const downloadUrl = `${API_BASE_URL}/profile/resume/download`;
+
   return (
     <section id="home" className="relative overflow-hidden pt-12 pb-20 sm:pt-20 sm:pb-28">
       {/* Background Subtle Gradient Blobs */}
@@ -73,7 +76,7 @@ export const HeroSection = ({ profile }) => {
 
               {resumeUrl ? (
                 <a
-                  href="/api/profile/resume/download"
+                  href={downloadUrl}
                   download="Kush_Agarwal_Resume.pdf"
                   onClick={() => analyticsService.trackEvent('resume_download', { target: 'hero_button' })}
                 >

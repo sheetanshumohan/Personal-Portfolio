@@ -104,22 +104,39 @@ export const viewResumePdf = asyncHandler(async (req, res) => {
     throw ApiError.notFound('Resume PDF has not been uploaded yet');
   }
 
-  try {
-    const response = await fetch(profile.resumeUrl);
-    if (!response.ok) {
-      return res.redirect(profile.resumeUrl);
-    }
-    const arrayBuffer = await response.arrayBuffer();
-    const buffer = Buffer.from(arrayBuffer);
+  // Handle remote URL (e.g. Cloudinary)
+  if (profile.resumeUrl.startsWith('http://') || profile.resumeUrl.startsWith('https://')) {
+    try {
+      const response = await fetch(profile.resumeUrl);
+      if (response.ok) {
+        const arrayBuffer = await response.arrayBuffer();
+        const buffer = Buffer.from(arrayBuffer);
 
-    res.setHeader('Content-Type', 'application/pdf');
-    res.setHeader('Content-Disposition', 'inline; filename="Kush_Agarwal_Resume.pdf"');
-    res.setHeader('Content-Length', buffer.length);
-    res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
-    return res.send(buffer);
-  } catch (err) {
+        res.setHeader('Content-Type', 'application/pdf');
+        res.setHeader('Content-Disposition', 'inline; filename="Kush_Agarwal_Resume.pdf"');
+        res.setHeader('Content-Length', buffer.length);
+        res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+        return res.send(buffer);
+      }
+    } catch (err) {
+      console.warn('[Resume Stream Warning] Remote fetch failed:', err.message);
+    }
     return res.redirect(profile.resumeUrl);
   }
+
+  // Handle relative path fallback
+  const cleanRelative = profile.resumeUrl.replace(/^\/+/, '');
+  const altLocalPath = path.join(process.cwd(), cleanRelative);
+  if (fs.existsSync(altLocalPath)) {
+    const stat = fs.statSync(altLocalPath);
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', 'inline; filename="Kush_Agarwal_Resume.pdf"');
+    res.setHeader('Content-Length', stat.size);
+    res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+    return fs.createReadStream(altLocalPath).pipe(res);
+  }
+
+  throw ApiError.notFound('Resume document file could not be located on server');
 });
 
 /**
@@ -146,20 +163,37 @@ export const downloadResumePdf = asyncHandler(async (req, res) => {
     throw ApiError.notFound('Resume PDF has not been uploaded yet');
   }
 
-  try {
-    const response = await fetch(profile.resumeUrl);
-    if (!response.ok) {
-      return res.redirect(profile.resumeUrl);
-    }
-    const arrayBuffer = await response.arrayBuffer();
-    const buffer = Buffer.from(arrayBuffer);
+  // Handle remote URL (e.g. Cloudinary)
+  if (profile.resumeUrl.startsWith('http://') || profile.resumeUrl.startsWith('https://')) {
+    try {
+      const response = await fetch(profile.resumeUrl);
+      if (response.ok) {
+        const arrayBuffer = await response.arrayBuffer();
+        const buffer = Buffer.from(arrayBuffer);
 
-    res.setHeader('Content-Type', 'application/pdf');
-    res.setHeader('Content-Disposition', 'attachment; filename="Kush_Agarwal_Resume.pdf"');
-    res.setHeader('Content-Length', buffer.length);
-    res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
-    return res.send(buffer);
-  } catch (err) {
+        res.setHeader('Content-Type', 'application/pdf');
+        res.setHeader('Content-Disposition', 'attachment; filename="Kush_Agarwal_Resume.pdf"');
+        res.setHeader('Content-Length', buffer.length);
+        res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+        return res.send(buffer);
+      }
+    } catch (err) {
+      console.warn('[Resume Download Warning] Remote fetch failed:', err.message);
+    }
     return res.redirect(profile.resumeUrl);
   }
+
+  // Handle relative path fallback
+  const cleanRelative = profile.resumeUrl.replace(/^\/+/, '');
+  const altLocalPath = path.join(process.cwd(), cleanRelative);
+  if (fs.existsSync(altLocalPath)) {
+    const stat = fs.statSync(altLocalPath);
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', 'attachment; filename="Kush_Agarwal_Resume.pdf"');
+    res.setHeader('Content-Length', stat.size);
+    res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+    return fs.createReadStream(altLocalPath).pipe(res);
+  }
+
+  throw ApiError.notFound('Resume document file could not be located on server');
 });
